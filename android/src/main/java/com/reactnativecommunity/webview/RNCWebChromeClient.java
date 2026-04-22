@@ -90,6 +90,12 @@ public class RNCWebChromeClient extends WebChromeClient implements LifecycleEven
 
         final WebView newWebView = new WebView(view.getContext());
 
+        newWebView.getSettings().setJavaScriptEnabled(true);
+        newWebView.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
+        newWebView.getSettings().setSupportMultipleWindows(true);
+
+
+
         if(mHasOnOpenWindowEvent) {
             newWebView.setWebViewClient(new WebViewClient(){
             @Override
@@ -106,6 +112,32 @@ public class RNCWebChromeClient extends WebChromeClient implements LifecycleEven
             }
             });
         }
+                newWebView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onCreateWindow(WebView view,
+                                        boolean isDialog,
+                                        boolean isUserGesture,
+                                        Message resultMsg) {
+
+                WebView nWebView = new WebView(view.getContext());
+
+                // Configure new WebView
+                nWebView.getSettings().setJavaScriptEnabled(true);
+                nWebView.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
+                nWebView.getSettings().setSupportMultipleWindows(true);
+
+                nWebView.setWebChromeClient(this);
+                nWebView.setWebViewClient(new WebViewClient());
+
+                WebView.WebViewTransport transport =
+                        (WebView.WebViewTransport) resultMsg.obj;
+
+                transport.setWebView(nWebView);
+                resultMsg.sendToTarget();
+
+                return true;
+            }
+        });
 
         final WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
         transport.setWebView(newWebView);
